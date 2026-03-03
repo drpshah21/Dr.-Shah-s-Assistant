@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dr. Shah's Assistant - Retina Care</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@elevenlabs/convai-widget-embed" async type="text/javascript"></script>
+
+    <style>
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --color-bg: #0C1117;
+            --color-surface: rgba(255, 255, 255, 0.04);
+            --color-surface-hover: rgba(255, 255, 255, 0.07);
+            --color-primary: #6CB4A0;
+            --color-primary-glow: rgba(108, 180, 160, 0.15);
+            --color-accent: #C9915E;
+            --color-accent-glow: rgba(201, 145, 94, 0.12);
+            --color-text: #E8ECF1;
+            --color-text-muted: #7A8599;
+            --color-border: rgba(255, 255, 255, 0.06);
+            --font-display: 'Cormorant Garamond', Georgia, serif;
+            --font-body: 'Outfit', -apple-system, sans-serif;
+        }
+
+        html, body {
+            height: 100%;
+            font-family: var(--font-body);
+            background: var(--color-bg);
+            color: var(--color-text);
+            overflow: hidden;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        /* ===== ANIMATED RETINA BACKGROUND ===== */
+        .bg-layer {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        /* Retina-inspired concentric rings */
+        .retina-ring {
+            position: absolute;
+            border-radius: 50%;
+            border: 1px solid;
+            opacity: 0;
+            animation: ringExpand 8s ease-out infinite;
+        }
+
+        .retina-ring:nth-child(1) {
+            width: 200px; height: 200px;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            border-color: var(--color-primary);
+            animation-delay: 0s;
+        }
+        .retina-ring:nth-child(2) {
+            width: 200px; height: 200px;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            border-color: var(--color-accent);
+            animation-delay: 2s;
+        }
+        .retina-ring:nth-child(3) {
+            width: 200px; height: 200px;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            border-color: var(--color-primary);
+            animation-delay: 4s;
+        }
+        .retina-ring:nth-child(4) {
+            width: 200px; height: 200px;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            border-color: var(--color-accent);
+            animation-delay: 6s;
+        }
+
+        @keyframes ringExpand {
+            0% { opacity: 0.3; transform: translate(-50%, -50%) scale(1); }
+            100% { opacity: 0; transform: translate(-50%, -50%) scale(4.5); }
+        }
+
+        /* Subtle retina vessel lines */
+        .vessel-line {
+            position: absolute;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--color-primary), transparent);
+            opacity: 0.06;
+            transform-origin: center;
+        }
+        .vessel-line:nth-child(5) { width: 500px; top: 35%; left: 10%; transform: rotate(15deg); }
+        .vessel-line:nth-child(6) { width: 400px; top: 55%; left: 20%; transform: rotate(-20deg); }
+        .vessel-line:nth-child(7) { width: 600px; top: 45%; left: 5%; transform: rotate(8deg); }
+        .vessel-line:nth-child(8) { width: 350px; top: 65%; left: 30%; transform: rotate(-10deg); }
+        .vessel-line:nth-child(9) { width: 450px; top: 40%; right: 5%; transform: rotate(25deg); }
+
+        /* Ambient glow spots */
+        .glow-spot {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+        }
+        .glow-spot:nth-child(10) {
+            width: 300px; height: 300px;
+            top: 20%; left: 15%;
+            background: var(--color-primary-glow);
+        }
+        .glow-spot:nth-child(11) {
+            width: 250px; height: 250px;
+            bottom: 15%; right: 15%;
+            background: var(--color-accent-glow);
+        }
+        .glow-spot:nth-child(12) {
+            width: 200px; height: 200px;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(108, 180, 160, 0.06);
+        }
+
+        /* ===== TOP BAR ===== */
+        .top-bar {
+            background: rgba(12, 17, 23, 0.8);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--color-border);
+            padding: 18px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-shrink: 0;
+            position: relative;
+            z-index: 10;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .brand-icon {
+            width: 42px;
+            height: 42px;
+            background: linear-gradient(135deg, var(--color-primary), #4A9A88);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 12px rgba(108, 180, 160, 0.2);
+        }
+
+        .brand-icon svg {
+            width: 22px;
+            height: 22px;
+            fill: white;
+        }
+
+        .brand-name {
+            font-family: var(--font-display);
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: var(--color-text);
+            letter-spacing: 0.01em;
+        }
+
+        .brand-sub {
+            font-size: 0.72rem;
+            color: var(--color-text-muted);
+            font-weight: 400;
+            margin-top: 2px;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            padding: 7px 16px;
+            border-radius: 24px;
+            font-size: 0.78rem;
+            font-weight: 400;
+            color: var(--color-primary);
+            letter-spacing: 0.02em;
+        }
+
+        .status-dot {
+            width: 7px;
+            height: 7px;
+            background: var(--color-primary);
+            border-radius: 50%;
+            box-shadow: 0 0 8px rgba(108, 180, 160, 0.5);
+            animation: pulse 2.5s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; box-shadow: 0 0 8px rgba(108, 180, 160, 0.5); }
+            50% { opacity: 0.5; box-shadow: 0 0 16px rgba(108, 180, 160, 0.3); }
+        }
+
+        /* ===== MAIN CONTENT ===== */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            position: relative;
+            z-index: 5;
+            overflow-y: auto;
+        }
+
+        .hero-section {
+            text-align: center;
+            max-width: 600px;
+            position: relative;
+        }
+
+        /* Retina-inspired eye visualization */
+        .eye-visual {
+            width: 140px;
+            height: 140px;
+            margin: 0 auto 32px;
+            position: relative;
+        }
+
+        .eye-outer {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: radial-gradient(circle at 50% 50%,
+                rgba(108, 180, 160, 0.08) 0%,
+                rgba(108, 180, 160, 0.03) 40%,
+                transparent 70%
+            );
+            border: 1px solid rgba(108, 180, 160, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: eyeFloat 5s ease-in-out infinite;
+        }
+
+        .eye-inner {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 40% 40%,
+                var(--color-primary) 0%,
+                #3D8A76 60%,
+                #2A6B5A 100%
+            );
+            box-shadow:
+                0 0 30px rgba(108, 180, 160, 0.3),
+                0 0 60px rgba(108, 180, 160, 0.1),
+                inset 0 -4px 12px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .eye-pupil {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, #1A2A24, #0C1117);
+            box-shadow: inset 0 1px 3px rgba(255,255,255,0.1);
+        }
+
+        .eye-pupil::after {
+            content: '';
+            display: block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.25);
+            margin: 4px 0 0 4px;
+        }
+
+        /* Subtle orbit ring */
+        .eye-orbit {
+            position: absolute;
+            top: -12px; left: -12px; right: -12px; bottom: -12px;
+            border-radius: 50%;
+            border: 1px solid rgba(108, 180, 160, 0.08);
+            animation: orbitSpin 20s linear infinite;
+        }
+
+        .eye-orbit::after {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: var(--color-primary);
+            opacity: 0.4;
+        }
+
+        @keyframes eyeFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+
+        @keyframes orbitSpin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .hero-label {
+            font-size: 0.72rem;
+            font-weight: 500;
+            color: var(--color-primary);
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+
+        .hero-title {
+            font-family: var(--font-display);
+            font-size: 2.4rem;
+            font-weight: 500;
+            color: var(--color-text);
+            margin-bottom: 14px;
+            letter-spacing: -0.01em;
+            line-height: 1.15;
+        }
+
+        .hero-title em {
+            color: var(--color-primary);
+            font-style: italic;
+        }
+
+        .hero-subtitle {
+            font-size: 1rem;
+            color: var(--color-text-muted);
+            line-height: 1.7;
+            margin-bottom: 36px;
+            max-width: 440px;
+            margin-left: auto;
+            margin-right: auto;
+            font-weight: 300;
+        }
+
+        /* CTA Button */
+        .cta-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: linear-gradient(135deg, var(--color-primary), #4A9A88);
+            color: #0C1117;
+            border: none;
+            padding: 17px 40px;
+            border-radius: 60px;
+            font-family: var(--font-body);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow:
+                0 4px 20px rgba(108, 180, 160, 0.3),
+                0 0 0 1px rgba(108, 180, 160, 0.1);
+            letter-spacing: 0.03em;
+        }
+
+        .cta-button:hover {
+            transform: translateY(-2px);
+            box-shadow:
+                0 8px 32px rgba(108, 180, 160, 0.4),
+                0 0 0 1px rgba(108, 180, 160, 0.2);
+        }
+
+        .cta-button:active {
+            transform: translateY(0);
+        }
+
+        .cta-button svg {
+            width: 18px;
+            height: 18px;
+            fill: #0C1117;
+        }
+
+        /* Info cards */
+        .info-row {
+            display: flex;
+            gap: 12px;
+            margin-top: 40px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .info-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: 40px;
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.8rem;
+            color: var(--color-text-muted);
+            font-weight: 300;
+            transition: all 0.2s ease;
+        }
+
+        .info-card:hover {
+            background: var(--color-surface-hover);
+            border-color: rgba(255,255,255,0.1);
+        }
+
+        .info-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--color-primary);
+            opacity: 0.5;
+        }
+
+        /* ===== BOTTOM BAR ===== */
+        .bottom-bar {
+            background: rgba(12, 17, 23, 0.8);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-top: 1px solid var(--color-border);
+            padding: 14px 24px;
+            text-align: center;
+            font-size: 0.7rem;
+            color: var(--color-text-muted);
+            flex-shrink: 0;
+            position: relative;
+            z-index: 10;
+            letter-spacing: 0.02em;
+            font-weight: 300;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .top-bar { padding: 14px 18px; }
+            .brand-name { font-size: 1.2rem; }
+            .main-content { padding: 20px 16px; }
+            .eye-visual { width: 110px; height: 110px; margin-bottom: 24px; }
+            .eye-inner { width: 56px; height: 56px; }
+            .eye-pupil { width: 20px; height: 20px; }
+            .hero-title { font-size: 1.9rem; }
+            .hero-subtitle { font-size: 0.92rem; }
+            .info-row { gap: 8px; }
+        }
+
+        @media (max-width: 480px) {
+            .hero-title { font-size: 1.6rem; }
+            .cta-button { padding: 15px 32px; font-size: 0.92rem; }
+            .info-card { padding: 8px 14px; font-size: 0.75rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Animated retina background -->
+    <div class="bg-layer">
+        <div class="retina-ring"></div>
+        <div class="retina-ring"></div>
+        <div class="retina-ring"></div>
+        <div class="retina-ring"></div>
+        <div class="vessel-line"></div>
+        <div class="vessel-line"></div>
+        <div class="vessel-line"></div>
+        <div class="vessel-line"></div>
+        <div class="vessel-line"></div>
+        <div class="glow-spot"></div>
+        <div class="glow-spot"></div>
+        <div class="glow-spot"></div>
+    </div>
+
+    <!-- ===== TOP BAR ===== -->
+    <header class="top-bar">
+        <div class="brand">
+            <div class="brand-icon">
+                <svg viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+            </div>
+            <div>
+                <div class="brand-name">Dr. Shah's Team</div>
+                <div class="brand-sub">Retina Specialist</div>
+            </div>
+        </div>
+        <div class="status-badge">
+            <span class="status-dot"></span>
+            Ready to help
+        </div>
+    </header>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <main class="main-content">
+        <div class="hero-section">
+            <!-- Retina-inspired eye visualization -->
+            <div class="eye-visual">
+                <div class="eye-orbit"></div>
+                <div class="eye-outer">
+                    <div class="eye-inner">
+                        <div class="eye-pupil"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hero-label">Dr. Shah's Assistant</div>
+            <h1 class="hero-title">Your questions, <em>answered</em></h1>
+            <p class="hero-subtitle">
+                Dr. Shah asked me to stay with you to answer any questions about what he discussed. Take your time — I'm here whenever you're ready.
+            </p>
+
+            <button class="cta-button" onclick="document.querySelector('elevenlabs-convai')?.shadowRoot?.querySelector('button')?.click()">
+                <svg viewBox="0 0 24 24"><path d="M12 14c1.66 0 2.99-1.34 2.99-3L15 5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z"/></svg>
+                Tap to Start Talking
+            </button>
+
+            <div class="info-row">
+                <div class="info-card">
+                    <span class="info-dot"></span>
+                    Private &amp; confidential
+                </div>
+                <div class="info-card">
+                    <span class="info-dot"></span>
+                    No rush — take your time
+                </div>
+                <div class="info-card">
+                    <span class="info-dot"></span>
+                    Ask anything about your care
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ===== BOTTOM BAR ===== -->
+    <footer class="bottom-bar">
+        Practice of Dr. Parth Shah, Retina Specialist &nbsp;&middot;&nbsp; This assistant provides general educational information and does not replace medical advice.
+    </footer>
+
+    <!-- ElevenLabs Conversational AI Widget -->
+    <elevenlabs-convai agent-id="agent_7001kjnaajnbf44vznga5v9yn4qm"></elevenlabs-convai>
+
+</body>
+</html>
